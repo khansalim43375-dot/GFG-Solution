@@ -1,0 +1,53 @@
+class DisjointSet {
+    vector<int> parent, size;
+
+public:
+    DisjointSet(int n) {
+        parent.resize(n);
+        size.resize(n, 1);
+
+        for(int i = 0; i < n; i++)
+            parent[i] = i;
+    }
+
+    int find(int node) {
+        if(node == parent[node])
+            return node;
+
+        return parent[node] = find(parent[node]);
+    }
+
+    void unionBySize(int u, int v) {
+        int ulp_u = find(u);
+        int ulp_v = find(v);
+
+        if(ulp_u == ulp_v) return;
+
+        if(size[ulp_u] < size[ulp_v]) {
+            parent[ulp_u] = ulp_v;
+            size[ulp_v] += size[ulp_u];
+        }
+        else {
+            parent[ulp_v] = ulp_u;
+            size[ulp_u] += size[ulp_v];
+        }
+    }
+};
+class Solution {
+  public:
+   
+    int countConnected(int V, vector<vector<int>>& edges) {
+       
+        DisjointSet ds(V);
+        for(auto& it : edges){
+            int u = it[0];
+            int v = it[1];
+            ds.unionBySize(u,v);
+        }
+        int count = 0;
+        for(int i = 0; i < V; i++){
+            if(ds.find(i) == i) count++; 
+        }
+    return count;        
+    }
+};
