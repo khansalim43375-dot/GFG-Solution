@@ -1,39 +1,54 @@
+class DisjointSet {
+    vector<int> parent, size;
+
+public:
+    DisjointSet(int n) {
+        parent.resize(n);
+        size.resize(n, 1);
+
+        for(int i = 0; i < n; i++)
+            parent[i] = i;
+    }
+
+    int find(int node) {
+        if(node == parent[node])
+            return node;
+
+        return parent[node] = find(parent[node]);
+    }
+
+    void unionBySize(int u, int v) {
+        int ulp_u = find(u);
+        int ulp_v = find(v);
+
+        if(ulp_u == ulp_v) return;
+
+        if(size[ulp_u] < size[ulp_v]) {
+            parent[ulp_u] = ulp_v;
+            size[ulp_v] += size[ulp_u];
+        }
+        else {
+            parent[ulp_v] = ulp_u;
+            size[ulp_u] += size[ulp_v];
+        }
+    }
+};
 class Solution {
   public:
-    void DFS(int start, vector<bool>& visited,
-                const vector<vector<int>>& adj) {
-
-           visited[start] = true;
-
-           for(int it : adj[start]) {
-               if(!visited[it]) {
-                   DFS(it, visited, adj);
-               }
-           }
-       }
-
-       int dfs(int V, const vector<vector<int>>& adj) {
-           int count = 0;
-           vector<bool> visited(V, false);
-
-           for(int i = 0; i < V; i++) {
-               if(!visited[i]) {
-                   DFS(i, visited, adj);
-                   count++;
-               }
-           }
-
-           return count;
-       }
-
+   
     int countConnected(int V, vector<vector<int>>& edges) {
-         vector<vector<int>> adj(V);
-      
-         for(auto& it : edges) {
-            adj[it[0]].push_back(it[1]);
-            adj[it[1]].push_back(it[0]);
-         }
-         return dfs(V, adj);
+       
+        DisjointSet ds(V);
+        for(auto& it : edges){
+            int u = it[0];
+            int v = it[1];
+            ds.unionBySize(u,v);
+        }
+        int count = 0;
+        for(int i = 0; i < V; i++){
+            if(ds.find(i) == i) count++; 
+        }
+    return count;        
     }
 };
 
